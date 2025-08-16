@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base is Everywhere</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0052FF 0%, #1E40AF 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0052FF;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #0052FF, #1E40AF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #64748B;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 3px dashed #0052FF;
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 82, 255, 0.02);
+        }
+
+        .upload-area:hover {
+            background: rgba(0, 82, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            background: rgba(0, 82, 255, 0.1);
+            border-color: #1E40AF;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #0052FF;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #64748B;
+            font-size: 0.9rem;
+        }
+
+        .canvas-container {
+            position: relative;
+            display: none;
+            margin-bottom: 30px;
+        }
+
+        #canvas {
+            max-width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            display: none;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-size: 0.9rem;
+            color: #64748B;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 120px;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            width: 18px;
+            height: 18px;
+            background: #0052FF;
+            border-radius: 50%;
+            cursor: pointer;
+            -webkit-appearance: none;
+        }
+
+        .actions {
+            display: none;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #0052FF;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1E40AF;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #F1F5F9;
+            color: #475569;
+            border: 1px solid #E2E8F0;
+        }
+
+        .btn-secondary:hover {
+            background: #E2E8F0;
+            transform: translateY(-2px);
+        }
+
+        .btn-twitter {
+            background: #1DA1F2;
+            color: white;
+        }
+
+        .btn-farcaster {
+            background: #8A63D2;
+            color: white;
+        }
+
+        .btn-zora {
+            background: #000;
+            color: white;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .reset-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Base is Everywhere</h1>
+        <p class="subtitle">Upload a photo and add the Base logo to show your support!</p>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-text">📸 Drop your photo here</div>
+            <div class="upload-hint">or click to browse</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="canvas-container" id="canvasContainer">
+            <canvas id="canvas"></canvas>
+            <button class="reset-btn" id="resetBtn">✕</button>
+        </div>
+
+        <div class="controls" id="controls">
+            <div class="control-group">
+                <label>Logo Size</label>
+                <input type="range" id="sizeSlider" min="50" max="200" value="100">
+            </div>
+            <div class="control-group">
+                <label>Opacity</label>
+                <input type="range" id="opacitySlider" min="0.3" max="1" value="0.9" step="0.1">
+            </div>
+        </div>
+
+        <div class="actions" id="actions">
+            <button class="btn btn-primary" id="downloadBtn">📥 Download</button>
+            <button class="btn btn-twitter" id="shareTwitter">🐦 Share on X</button>
+            <button class="btn btn-farcaster" id="shareFarcaster">🟣 Share on Farcaster</button>
+            <button class="btn btn-zora" id="shareZora">🎨 Mint on Zora</button>
+        </div>
+    </div>
+
+    <script>
+        // Cloudinary upload helper using canvas.toBlob
+        async function uploadToCloudinaryFromCanvas(canvas) {
+            return new Promise((resolve, reject) => {
+                canvas.toBlob(async (blob) => {
+                    if (!blob) {
+                        reject(new Error('Failed to convert canvas to Blob'));
+                        return;
+                    }
+                    const url = 'https://api.cloudinary.com/v1_1/dho54k7kw/image/upload';
+                    const formData = new FormData();
+                    formData.append('file', blob);
+                    formData.append('upload_preset', 'baseiseverywhere');
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            body: formData
+                        });
+                        const data = await response.json();
+                        if (!data.secure_url) throw new Error('Upload failed');
+                        resolve(data.secure_url);
+                    } catch (e) {
+                        reject(e);
+                    }
+                }, 'image/png');
+            });
+        }
+
+        class BasePhotoEditor {
+            constructor() {
+                this.canvas = document.getElementById('canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.originalImage = null;
+                this.baseLogo = null;
+                this.logoSize = 100;
+                // Remove logoX and logoY as percentages, use pixel coordinates
+                this.logoPosX = null; // pixel position, set after image load
+                this.logoPosY = null;
+                this.logoOpacity = 0.9;
+                
+                this.initializeElements();
+                this.setupEventListeners();
+                this.createBaseLogo();
+            }
+
+            initializeElements() {
+                this.uploadArea = document.getElementById('uploadArea');
+                this.fileInput = document.getElementById('fileInput');
+                this.canvasContainer = document.getElementById('canvasContainer');
+                this.controls = document.getElementById('controls');
+                this.actions = document.getElementById('actions');
+                this.resetBtn = document.getElementById('resetBtn');
+                
+                this.sizeSlider = document.getElementById('sizeSlider');
+                // Removed xSlider and ySlider
+                this.opacitySlider = document.getElementById('opacitySlider');
+                
+                this.downloadBtn = document.getElementById('downloadBtn');
+                this.shareTwitter = document.getElementById('shareTwitter');
+                this.shareFarcaster = document.getElementById('shareFarcaster');
+                this.shareZora = document.getElementById('shareZora');
+            }
+
+            setupEventListeners() {
+                // File upload
+                this.uploadArea.addEventListener('click', () => this.fileInput.click());
+                this.fileInput.addEventListener('change', (e) => this.handleFileSelect(e));
+                
+                // Drag and drop
+                this.uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    this.uploadArea.classList.add('dragover');
+                });
+                
+                this.uploadArea.addEventListener('dragleave', () => {
+                    this.uploadArea.classList.remove('dragover');
+                });
+                
+                this.uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    this.uploadArea.classList.remove('dragover');
+                    this.handleFileSelect(e);
+                });
+                
+                // Controls
+                this.sizeSlider.addEventListener('input', (e) => {
+                    this.logoSize = parseInt(e.target.value);
+                    this.updateCanvas();
+                });
+                
+                // Removed xSlider and ySlider event listeners
+                this.opacitySlider.addEventListener('input', (e) => {
+                    this.logoOpacity = parseFloat(e.target.value);
+                    this.updateCanvas();
+                });
+                
+                // Actions
+                this.resetBtn.addEventListener('click', () => this.reset());
+                this.downloadBtn.addEventListener('click', () => this.downloadImage());
+                this.shareTwitter.addEventListener('click', () => this.shareOnTwitter());
+                this.shareFarcaster.addEventListener('click', () => this.shareOnFarcaster());
+                this.shareZora.addEventListener('click', () => this.shareOnZora());
+
+                // Add drag and drop for logo
+                this.isDraggingLogo = false;
+                this.dragOffsetX = 0;
+                this.dragOffsetY = 0;
+                this.canvas.addEventListener('mousedown', (e) => this.startDrag(e));
+                this.canvas.addEventListener('mousemove', (e) => this.onDrag(e));
+                this.canvas.addEventListener('mouseup', (e) => this.endDrag(e));
+                this.canvas.addEventListener('mouseleave', (e) => this.endDrag(e));
+                // Touch events for mobile
+                this.canvas.addEventListener('touchstart', (e) => this.startDrag(e));
+                this.canvas.addEventListener('touchmove', (e) => this.onDrag(e));
+                this.canvas.addEventListener('touchend', (e) => this.endDrag(e));
+            }
+
+            createBaseLogo() {
+                // Use the SVG logo with CORS enabled
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.src = 'Base_Network_Logo.svg';
+                img.onload = () => {
+                    this.baseLogo = img;
+                    // Optionally update the canvas if needed
+                    if (this.originalImage) {
+                        this.updateCanvas();
+                    }
+                };
+            }
+
+            handleFileSelect(e) {
+                const file = e.target ? e.target.files[0] : e.dataTransfer.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        this.originalImage = img;
+                        this.setupCanvas();
+                        this.showEditor();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            setupCanvas() {
+                const maxWidth = 500;
+                const maxHeight = 500;
+                
+                let { width, height } = this.originalImage;
+                
+                if (width > maxWidth || height > maxHeight) {
+                    const ratio = Math.min(maxWidth / width, maxHeight / height);
+                    width *= ratio;
+                    height *= ratio;
+                }
+                
+                this.canvas.width = width;
+                this.canvas.height = height;
+                // Center logo by default
+                this.logoPosX = this.canvas.width / 2;
+                this.logoPosY = this.canvas.height / 2;
+                this.updateCanvas();
+            }
+
+            updateCanvas() {
+                if (!this.originalImage) return;
+                
+                // Clear canvas
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Draw original image
+                this.ctx.drawImage(this.originalImage, 0, 0, this.canvas.width, this.canvas.height);
+                
+                // Calculate logo size
+                const logoSize = (this.logoSize / 100) * Math.min(this.canvas.width, this.canvas.height) * 0.3;
+                
+                // Draw logo with opacity at pixel position
+                if (this.logoPosX !== null && this.logoPosY !== null && this.baseLogo) {
+                    const logoX = this.logoPosX - logoSize / 2;
+                    const logoY = this.logoPosY - logoSize / 2;
+                    this.ctx.globalAlpha = this.logoOpacity;
+                    this.ctx.drawImage(this.baseLogo, logoX, logoY, logoSize, logoSize);
+                    this.ctx.globalAlpha = 1;
+                }
+                // Store image in localStorage
+                try {
+                    localStorage.setItem('baseIsEverywhereImage', this.canvas.toDataURL());
+                } catch (e) {
+                    // Ignore storage errors (e.g., quota exceeded)
+                }
+            }
+
+            showEditor() {
+                this.uploadArea.style.display = 'none';
+                this.canvasContainer.style.display = 'block';
+                this.controls.style.display = 'flex';
+                this.actions.style.display = 'flex';
+            }
+
+            reset() {
+                this.uploadArea.style.display = 'block';
+                this.canvasContainer.style.display = 'none';
+                this.controls.style.display = 'none';
+                this.actions.style.display = 'none';
+                this.fileInput.value = '';
+                this.originalImage = null;
+            }
+
+            downloadImage() {
+                // Use the image from localStorage if available
+                let dataUrl = localStorage.getItem('baseIsEverywhereImage');
+                if (!dataUrl) {
+                    dataUrl = this.canvas.toDataURL();
+                }
+                const link = document.createElement('a');
+                link.download = 'base-is-everywhere.png';
+                link.href = dataUrl;
+                link.click();
+            }
+
+            async shareOnTwitter() {
+                alert('Uploading image to Cloudinary. Please wait...');
+                try {
+                    const imageUrl = await uploadToCloudinaryFromCanvas(this.canvas);
+                    const text = encodeURIComponent('Base is everywhere! 🔵 #BaseIsEverywhere #Base');
+                    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(imageUrl)}`, '_blank');
+                } catch (e) {
+                    alert('Image upload failed. Please try again.');
+                }
+            }
+
+            async shareOnFarcaster() {
+                alert('Uploading image to Cloudinary. Please wait...');
+                try {
+                    const imageUrl = await uploadToCloudinaryFromCanvas(this.canvas);
+                    const text = encodeURIComponent('Base is everywhere! 🔵');
+                    window.open(`https://warpcast.com/~/compose?text=${text}&embeds[]=${encodeURIComponent(imageUrl)}`, '_blank');
+                } catch (e) {
+                    alert('Image upload failed. Please try again.');
+                }
+            }
+
+            shareOnZora() {
+                window.open('https://zora.co/create', '_blank');
+            }
+
+            // Drag and drop handlers for logo
+            getEventPos(e) {
+                if (e.touches && e.touches.length > 0) {
+                    const rect = this.canvas.getBoundingClientRect();
+                    return {
+                        x: e.touches[0].clientX - rect.left,
+                        y: e.touches[0].clientY - rect.top
+                    };
+                } else {
+                    const rect = this.canvas.getBoundingClientRect();
+                    return {
+                        x: e.clientX - rect.left,
+                        y: e.clientY - rect.top
+                    };
+                }
+            }
+            startDrag(e) {
+                const pos = this.getEventPos(e);
+                const logoSize = (this.logoSize / 100) * Math.min(this.canvas.width, this.canvas.height) * 0.3;
+                const logoX = this.logoPosX - logoSize / 2;
+                const logoY = this.logoPosY - logoSize / 2;
+                if (
+                    pos.x >= logoX && pos.x <= logoX + logoSize &&
+                    pos.y >= logoY && pos.y <= logoY + logoSize
+                ) {
+                    this.isDraggingLogo = true;
+                    this.dragOffsetX = pos.x - this.logoPosX;
+                    this.dragOffsetY = pos.y - this.logoPosY;
+                    e.preventDefault();
+                }
+            }
+            onDrag(e) {
+                if (!this.isDraggingLogo) return;
+                const pos = this.getEventPos(e);
+                this.logoPosX = pos.x - this.dragOffsetX;
+                this.logoPosY = pos.y - this.dragOffsetY;
+                this.updateCanvas();
+                e.preventDefault();
+            }
+            endDrag(e) {
+                this.isDraggingLogo = false;
+            }
+        }
+
+        // Initialize the app
+        new BasePhotoEditor();
+    </script>
+</body>
+</html>
